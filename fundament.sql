@@ -197,3 +197,231 @@ select * from dbo.uniquestudent
 
 --DEFAULT constraint
 
+create table defaultstudent(
+	studentid int primary key,
+	studentname varchar(20) not null,
+	country varchar(30) default 'INDIA',
+	course varchar(30)
+	);
+
+insert into defaultstudent(studentid,studentname,course)
+values
+(1,'Raj','btech'),
+(2,'Abhishek', 'bsc');
+
+select * from defaultstudent
+
+insert into defaultstudent(studentid,studentname,country,course)
+values
+(3,'raman','Canada','btech');
+
+
+insert into defaultstudent(studentid,studentname,country,course)
+values
+(4,'karan',default,'btech'),(5,'rohit',null,'btech');
+
+
+--Check constraint
+
+create table checkstudent(
+studentid int primary key,
+studentname varchar(30) not null,
+age int check (age >=18),
+marks int check (marks between 0 and 100)
+);
+
+insert into checkstudent(studentid,studentname,age,marks)
+values(01,'Rahul',22,85),(02,'Aman',20,90);
+
+
+insert into checkstudent(studentid,studentname,age,marks)
+values(03,'Karan',16,92);
+insert into checkstudent(studentid,studentname,age,marks)
+values(03,'Karan',19,102);
+
+insert into checkstudent(studentid,studentname,age,marks)
+values(03,'Shashi',25,95);
+
+select * from checkstudent
+
+insert into checkstudent(studentid,studentname,age,marks)
+values(04,'Shas',null,95);
+
+--parent table ...Foraign key constraint
+
+create table department(deptid int primary key,deptname varchar(20) not null)
+
+insert into department(deptid,deptname)
+values(1,'IT'),(2,'CS'),(3,'Finance');
+
+select * from department
+
+
+
+create table detailsemployee(
+	emp_id int primary key,
+	emp_name varchar(50),
+	deptid int,
+	foreign key (deptid)
+	references  department(deptid)
+);
+
+insert into detailsemployee(emp_id,emp_name,deptid)
+values(101,'Rahul',1),
+(102,'Nitin',2);
+
+select * from detailsemployee
+
+
+--Aggregate function --count()  -- counting function ....* is for counting row
+
+select count(*) from department
+
+--for temporary name --alias name  we use AS
+
+select count(*) as totalemployee from department
+
+insert into detailsemployee(emp_id,emp_name,deptid)
+values(107,null,3),
+(108,'Rohan',null);
+
+select count(emp_name) from detailsemployee
+
+select count(deptid) from detailsemployee
+select * from detailsemployee
+
+--SUM() operator
+
+select sum(salary) from Employees 
+
+select sum(salary) from Employees  where department = ( 'HR')
+
+
+select sum(salary) from dbo.Employees  where salary > 500000;
+
+select * from Employees
+
+select sum(salary) from Employees where department in('IT','CS');
+
+
+--average of numbers
+
+select avg(salary) from Employees
+
+select avg(salary) from Employees where department ='HR'
+
+
+select avg(salary) from Employees where department in('IT', 'CS'); 
+
+select avg(salary) from Employees where salary > 500000;
+
+select avg(salary) from Employees where salary between 300000 and 700000;
+
+-- MIN() and MAX()
+
+select min(salary) from Employees
+
+
+select max(salary) from Employees
+
+
+select min(salary) from Employees where department = 'CS'
+
+
+select max(salary) from Employees where department in('IT','HR');
+
+
+select min(salary) from Employees where salary >300000;
+
+
+
+--combining all 5 aggregate functions
+
+select count(*) as totalcount,
+		sum(salary) as total,
+		avg(salary) as Avgsal,
+		min(salary) as minsalary,
+		max(salary) as maxsalary
+from Employees where department = 'HR';
+
+
+
+--Group by --aggregate function  for each similer value 
+
+select department,count(*) as total
+from employees
+group by department
+
+select salary,sum(salary) as Inde_dep_sal_sum
+from Employees
+group by salary
+
+select salary,avg(salary) as avgsalary
+from Employees
+group by salary
+
+
+select salary,max(salary) as maxsal,min(salary)  as minsal
+from Employees
+group by salary
+
+
+select department ,count(*) as total
+from Employees 
+group by department
+order by total desc;
+
+--HAVING is used to filter groups created by GROUP BY
+
+select department ,count (*) dept
+from Employees
+group by department
+having count(*) >1;
+
+select department ,sum(salary) total
+from Employees
+group by department
+having sum(salary) >800000 ;
+
+select department,avg(salary) as avgsal
+from Employees
+group by department
+having avg(salary)>400000;
+
+select department ,count(*) as employee
+from Employees 
+where salary >300000
+group by department
+having count(*)>1;
+
+--WHERE: Selects employees earning more than 300000.
+--GROUP BY: Groups the filtered employees by department.
+--HAVING: Keeps only departments with more than one employee.
+
+
+--GROUP BY with Multiple Columns
+
+--Count employees based on department and salary.
+select department,salary,count(*) as total 
+from Employees
+group by department,salary
+
+
+select * from Employees
+
+--Find the total salary based on department and joining date.
+select department,joining_date,sum(salary) as totalsalary 
+from Employees
+group by  department,joining_date
+
+--Find the maximum salary for each department and joining date.
+select department ,joining_date,max(salary) as maxsalary
+from Employees
+group by department,joining_date
+
+--1. Display department and salary combinations having more than one employee.
+
+select department,salary,count(*) as employee
+from Employees
+group by department,salary
+having count(*) >1;
